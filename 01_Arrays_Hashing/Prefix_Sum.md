@@ -286,3 +286,44 @@ class Solution {
     }
 }
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Q10. SUBARRAY SUM EQUALS K (LeetCode 560)
+
+Problem: Given an array of integers nums and an integer k, return the total number of continuous subarrays whose sum equals k. The array may contain positive, negative, and zero values.
+
+Link: https://leetcode.com/problems/subarray-sum-equals-k/
+
+Pattern: Prefix Sum + HashMap (frequency)
+
+Sol.
+
+import java.util.HashMap;
+
+class Solution {
+    public int subarraySum(int[] nums, int k) {
+        int prefixSum = 0;
+        int count = 0;
+        HashMap<Integer, Integer> map = new HashMap<>();
+        map.put(0, 1);
+
+        for (int i = 0; i < nums.length; i++) {
+            prefixSum += nums[i];
+            if (map.containsKey(prefixSum - k)) {
+                count += map.get(prefixSum - k);
+            }
+            map.put(prefixSum, map.getOrDefault(prefixSum, 0) + 1);
+        }
+        return count;
+    }
+}
+
+Time Complexity: O(n) average time, where n is the length of nums.
+Space Complexity: O(n), for storing prefix-sum frequencies in the HashMap.
+
+Key idea: For current prefix sum P, a previous prefix sum P - k identifies a subarray ending at the current index with sum k. Store the frequency of each prefix sum because the same prefix sum can occur multiple times.
+
+Important initialization: map.put(0, 1) accounts for subarrays that start at index 0.
+
+Submission: Accepted — 93/93 test cases passed; runtime 25 ms; memory 48.61 MB (Dec 24, 2026).
