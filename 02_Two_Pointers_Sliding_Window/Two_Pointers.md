@@ -135,7 +135,47 @@ Problem: Given an integer array nums of length n and an integer target, choose t
 
 Link: https://leetcode.com/problems/3sum-closest/
 
-Pattern: Sorting + Two Pointers
+Pattern: Brute Force → Sorting + Two Pointers
+
+### Approach 1: Brute Force (Three Nested Loops)
+
+Idea:
+1. Enumerate every possible triplet using three nested loops.
+2. Ensure the indices are distinct by starting j at i + 1 and k at j + 1.
+3. Calculate the sum of each triplet.
+4. Compare its absolute distance from target with the distance of the best sum found so far.
+5. Update closestSum whenever the current triplet is closer.
+
+Java implementation:
+
+class Solution {
+    public int threeSumClosest(int[] nums, int target) {
+        int closestSum = nums[0] + nums[1] + nums[2];
+        int n = nums.length;
+
+        for (int i = 0; i < n - 2; i++) {
+            for (int j = i + 1; j < n - 1; j++) {
+                for (int k = j + 1; k < n; k++) {
+                    int currentSum = nums[i] + nums[j] + nums[k];
+
+                    if (Math.abs(currentSum - target) <
+                        Math.abs(closestSum - target)) {
+                        closestSum = currentSum;
+                    }
+                }
+            }
+        }
+        return closestSum;
+    }
+}
+
+Complexity:
+- Time: O(n^3), because all possible triplets are examined.
+- Auxiliary space: O(1), because only a fixed number of variables are used.
+
+Submission: Accepted — 110/110 test cases passed; runtime 688 ms (beats 5.00%); memory 44.50 MB (beats 94.25%); submitted Dec 25, 2026.
+
+### Approach 2: Sorting + Two Pointers (Optimal)
 
 Sol.
 
