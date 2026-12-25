@@ -67,3 +67,63 @@ Time Complexity: O(n), because each iteration moves one pointer inward and each 
 Space Complexity: O(1), because only a fixed number of variables are used.
 
 Submission: Accepted — 65/65 test cases passed; runtime 5 ms (beats 84.96%); memory 77.00 MB (beats 26.97%); submitted Dec 24, 2026.
+
+
+Q3. 3SUM (LeetCode 15)
+
+Problem: Given an integer array nums, return all unique triplets [nums[i], nums[j], nums[k]] such that i, j, and k are distinct and nums[i] + nums[j] + nums[k] == 0. The result must not contain duplicate triplets.
+
+Link: https://leetcode.com/problems/3sum/
+
+Pattern: Sorting + Two Pointers
+
+Sol.
+
+class Solution {
+    public List<List<Integer>> threeSum(int[] nums) {
+        if (nums == null || nums.length < 3) {
+            return new ArrayList<>();
+        }
+        Arrays.sort(nums);
+        List<List<Integer>> result = new ArrayList<>();
+        for (int i = 0; i < nums.length - 2; i++) {
+            if (i > 0 && nums[i] == nums[i - 1]) {
+                continue; // Skip duplicates
+            }
+            int left = i + 1;
+            int right = nums.length - 1;
+            while (left < right) {
+                int sum = nums[i] + nums[left] + nums[right];
+                if (sum == 0) {
+                    result.add(Arrays.asList(nums[i], nums[left], nums[right]));
+                    while (left < right && nums[left] == nums[left + 1]) {
+                        left++; // Skip duplicates
+                    }
+                    while (left < right && nums[right] == nums[right - 1]) {
+                        right--; // Skip duplicates
+                    }
+                    left++;
+                    right--;
+                } else if (sum < 0) {
+                    left++;
+                } else {
+                    right--;
+                }
+            }
+        }
+        return result;
+    }
+}
+
+How it works:
+1. Sort the array so pointer movement can be guided by the sign of the sum.
+2. Fix nums[i] as the first value of the triplet. The outer loop starts at i = 0, so the first sorted element is considered normally.
+3. Set left = i + 1 and right = nums.length - 1. This reduces the remaining search to a Two Sum problem: find nums[left] + nums[right] == -nums[i].
+4. If the sum is less than zero, move left rightward to try a larger value. If the sum is greater than zero, move right leftward to try a smaller value.
+5. If the sum is zero, store the triplet, skip repeated left and right values, then move both pointers inward to continue searching.
+6. Skip repeated fixed values with nums[i] == nums[i - 1] so the same value is not processed as the first triplet element more than once.
+
+Time Complexity: O(n^2) overall. Sorting takes O(n log n), and the outer loop runs O(n) times with a linear two-pointer scan for each fixed index.
+Space Complexity: O(1) auxiliary space excluding the output and the sorting implementation's internal stack/workspace. The returned list requires space proportional to the number of unique triplets.
+
+Submission: Accepted — 316/316 test cases passed; runtime 33 ms (beats 73.07%); memory 58.57 MB (beats 69.55%); submitted Dec 25, 2026.
