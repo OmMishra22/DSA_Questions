@@ -127,3 +127,57 @@ Time Complexity: O(n^2) overall. Sorting takes O(n log n), and the outer loop ru
 Space Complexity: O(1) auxiliary space excluding the output and the sorting implementation's internal stack/workspace. The returned list requires space proportional to the number of unique triplets.
 
 Submission: Accepted — 316/316 test cases passed; runtime 33 ms (beats 73.07%); memory 58.57 MB (beats 69.55%); submitted Dec 25, 2026.
+
+
+Q4. 3SUM CLOSEST (LeetCode 16)
+
+Problem: Given an integer array nums of length n and an integer target, choose three integers from nums such that their sum is closest to target. Return the sum of the three integers. You may assume that each input has exactly one solution.
+
+Link: https://leetcode.com/problems/3sum-closest/
+
+Pattern: Sorting + Two Pointers
+
+Sol.
+
+class Solution {
+    public int threeSumClosest(int[] nums, int target) {
+        Arrays.sort(nums);
+        int ans = nums[0] + nums[1] + nums[nums.length - 1];
+        for (int i = 0; i < nums.length - 2; i++) {
+            int left = i + 1;
+            int right = nums.length - 1;
+            while (left < right) {
+                int sum = nums[i] + nums[left] + nums[right];
+
+                if (sum == target) {
+                    return target;
+                }
+                if (Math.abs(sum - target) < Math.abs(ans - target)) {
+                    ans = sum;
+                }
+                if (sum < target) {
+                    left++;
+                } else {
+                    right--;
+                }
+            }
+        }
+        return ans;
+    }
+}
+
+How it works:
+1. Sort the array.
+2. Initialise ans to the sum of a valid triplet.
+3. Fix nums[i] and use left = i + 1 and right = nums.length - 1 to search the remaining pair.
+4. Calculate the current triplet sum. If it equals target, return immediately because no sum can be closer.
+5. If the current sum is closer to target than ans, update ans.
+6. If sum is less than target, increment left to seek a larger sum. Otherwise decrement right to seek a smaller sum.
+7. Return the closest sum found after all pointer searches.
+
+Unlike 3Sum, duplicate-skipping is not required because the task asks for the closest sum, not a list of unique triplets. Only one pointer should move in each non-equal iteration.
+
+Time Complexity: O(n^2) overall: O(n log n) for sorting and O(n) two-pointer scanning for each of O(n) fixed indices.
+Space Complexity: O(1) auxiliary space excluding the sorting implementation's internal workspace.
+
+Submission: Accepted — 110/110 test cases passed; runtime 17 ms (beats 86.85%); memory 44.88 MB (beats 77.34%); submitted Dec 25, 2026.
