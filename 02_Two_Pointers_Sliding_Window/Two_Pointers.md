@@ -287,7 +287,62 @@ Complexity:
 
 Submission: Accepted — 295/295 test cases passed; runtime 176 ms (beats 5.02%); memory 45.06 MB (beats 85.69%); submitted Dec 26, 2026.
 
-### Approach 2: Two Fixed Elements + Two Pointers
 
-Not yet implemented or submitted.
+
+### Approach 2: Two Fixed Elements + Two Pointers (Optimized)
+
+Idea:
+1. Sort the array.
+2. Fix the first two values using the i and j loops, skipping duplicate values at each level.
+3. Set left = j + 1 and right = n - 1 to search for the remaining pair.
+4. Calculate the four-element sum using long to avoid integer overflow.
+5. If the sum equals target, add the quadruplet, skip duplicate left and right values, and move both pointers inward.
+6. If the sum is smaller than target, increment left. If it is greater, decrement right.
+
+Java implementation:
+
+class Solution {
+    public List<List<Integer>> fourSum(int[] nums, int target) {
+        List<List<Integer>> result = new ArrayList<>();
+        int n = nums.length;
+        Arrays.sort(nums);
+
+        for (int i = 0; i < n - 3; i++) {
+            if (i > 0 && nums[i] == nums[i - 1]) continue;
+
+            for (int j = i + 1; j < n - 2; j++) {
+                if (j > i + 1 && nums[j] == nums[j - 1]) continue;
+
+                int left = j + 1;
+                int right = n - 1;
+
+                while (left < right) {
+                    long sum = (long) nums[i] + nums[j] + nums[left] + nums[right];
+
+                    if (sum == target) {
+                        result.add(Arrays.asList(nums[i], nums[j], nums[left], nums[right]));
+
+                        while (left < right && nums[left] == nums[left + 1]) left++;
+                        while (left < right && nums[right] == nums[right - 1]) right--;
+
+                        left++;
+                        right--;
+                    } else if (sum < target) {
+                        left++;
+                    } else {
+                        right--;
+                    }
+                }
+            }
+        }
+        return result;
+    }
+}
+
+Complexity:
+- Time: O(n^3) overall: O(n log n) sorting plus O(n^2) fixed-element pairs, each with an O(n) two-pointer scan.
+- Auxiliary space: O(1) excluding sorting workspace; output space depends on the number of unique quadruplets.
+
+Submission: Accepted — 295/295 test cases passed; runtime 21 ms (beats 41.16%); memory 45.42 MB (beats 31.00%); submitted Dec 26, 2026.
+
 
