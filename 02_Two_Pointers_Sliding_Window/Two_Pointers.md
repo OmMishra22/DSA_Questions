@@ -433,3 +433,40 @@ Auxiliary Space: O(1), because the comparison is performed in place without buil
 
 Submission: Accepted — 491/491 test cases passed; runtime 2 ms (beats 99.70%); memory 44.55 MB (beats 36.41%); submitted Aug 27, 2026.
 
+Q8. REMOVE DUPLICATES FROM SORTED ARRAY (LeetCode 26)
+
+Problem: Given an integer array nums sorted in non-decreasing order, remove duplicates in place so each unique element appears only once. Return k, the number of unique elements; the first k positions must contain the unique values in their original sorted order.
+
+Link: https://leetcode.com/problems/remove-duplicates-from-sorted-array/
+
+Pattern: Two Pointers — Slow and Fast Pointers
+
+Java implementation:
+
+class Solution {
+    public int removeDuplicates(int[] nums) {
+        int n = nums.length;
+        int i = 1;
+
+        for (int j = 1; j < n; j++) {
+            if (nums[j] != nums[j - 1]) {
+                nums[i] = nums[j];
+                i++;
+            }
+        }
+        return i;
+    }
+}
+
+How it works:
+1. The first element is already unique, so i starts at 1 and represents the next write position.
+2. j scans the array from index 1.
+3. Because the array is sorted, a value is new exactly when nums[j] differs from nums[j - 1].
+4. Write each new value at nums[i], then increment i.
+5. Return i, which is the number of unique elements. Only the first i positions are relevant.
+
+Time Complexity: O(n), because the array is traversed once.
+Auxiliary Space: O(1), because the updates happen in the input array.
+
+Submission: Accepted — 362/362 test cases passed; runtime 1 ms (beats 99.70%); memory 46.08 MB (beats 75.95%); submitted Dec 26, 2026.
+
