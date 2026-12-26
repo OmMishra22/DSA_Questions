@@ -386,3 +386,50 @@ Auxiliary Space: O(1), because only two pointers and a sum variable are used.
 
 Submission: Accepted — 26/26 test cases passed; runtime 2 ms (beats 98.91%); memory 48.16 MB (beats 13.77%); submitted Dec 26, 2026.
 
+Q7. VALID PALINDROME (LeetCode 125)
+
+Problem: Given a string s, determine whether it is a palindrome after converting uppercase letters to lowercase and removing all non-alphanumeric characters.
+
+Link: https://leetcode.com/problems/valid-palindrome/
+
+Pattern: Two Pointers — Opposite Directions with Character Filtering
+
+Java implementation:
+
+class Solution {
+    public boolean isPalindrome(String s) {
+        int left = 0;
+        int right = s.length() - 1;
+
+        while (left < right) {
+            while (left < right && !Character.isLetterOrDigit(s.charAt(left))) {
+                left++;
+            }
+            while (left < right && !Character.isLetterOrDigit(s.charAt(right))) {
+                right--;
+            }
+
+            if (Character.toLowerCase(s.charAt(left)) !=
+                Character.toLowerCase(s.charAt(right))) {
+                return false;
+            }
+
+            left++;
+            right--;
+        }
+        return true;
+    }
+}
+
+How it works:
+1. Start one pointer at each end of the string.
+2. Move left and right past any non-alphanumeric characters.
+3. Compare the remaining characters without case sensitivity.
+4. If a pair differs, return false; otherwise move both pointers inward.
+5. If the pointers meet or cross without a mismatch, the string is a palindrome.
+
+Time Complexity: O(n), because each character is visited at most a constant number of times.
+Auxiliary Space: O(1), because the comparison is performed in place without building a normalized string.
+
+Submission: Accepted — 491/491 test cases passed; runtime 2 ms (beats 99.70%); memory 44.55 MB (beats 36.41%); submitted Aug 27, 2026.
+
