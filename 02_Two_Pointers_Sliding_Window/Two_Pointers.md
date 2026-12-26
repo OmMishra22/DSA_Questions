@@ -511,3 +511,81 @@ Auxiliary Space: O(1), because the algorithm modifies the input array in place.
 
 Submission: Accepted — 170/170 test cases passed; runtime 1 ms (beats 69.84%); memory 47.90 MB (beats 91.59%); submitted Dec 26, 2026.
 
+
+Q10. MOVE ZEROES (LeetCode 283)
+
+Problem: Given an integer array nums, move all 0's to the end of it while maintaining the relative order of the non-zero elements. Perform the operation in place.
+
+Link: https://leetcode.com/problems/move-zeroes/
+
+Pattern: Two Pointers — Stable In-Place Array Compaction
+
+### Approach 1: Overwrite Non-Zero Elements, Then Fill Zeroes
+
+Idea:
+1. Use count as the next position where a non-zero value should be written.
+2. Traverse the array and copy each non-zero value to nums[count], then increment count.
+3. After all non-zero values have been copied to the front, fill the remaining positions with zeroes.
+4. The scan preserves the original order of non-zero elements.
+
+Java implementation:
+
+class Solution {
+    public void moveZeroes(int[] nums) {
+        int count = 0;
+        for (int i = 0; i < nums.length; i++) {
+            if (nums[i] != 0) {
+                nums[count++] = nums[i];
+            }
+        }
+        while (count < nums.length) {
+            nums[count++] = 0;
+        }
+    }
+}
+
+Complexity:
+- Time: O(n). The first pass scans n elements and the fill loop writes at most n elements. Together, the number of operations is linear.
+- Auxiliary space: O(1). The array is modified in place using a fixed number of variables.
+
+Submission: Accepted — 75/75 test cases passed; runtime 2 ms (beats 97.80%); memory 47.23 MB (beats 55.57%); submitted Dec 26, 2026.
+
+### Approach 2: Single-Pass Swapping
+
+Idea:
+1. Maintain count as the number of zeroes encountered so far.
+2. For each non-zero value at index i, its correct position among the processed elements is i - count.
+3. Swap nums[i] with nums[i - count]. The destination is a zero whenever count is greater than zero.
+4. Increment count whenever a zero is encountered.
+5. This preserves the relative order of non-zero values and moves zeroes to the end.
+
+Java implementation:
+
+class Solution {
+    public void moveZeroes(int[] nums) {
+        int count = 0;
+        for (int i = 0; i < nums.length; i++) {
+            if (nums[i] != 0) {
+                int x = nums[i];
+                nums[i] = nums[i - count];
+                nums[i - count] = x;
+            } else {
+                count++;
+            }
+        }
+    }
+}
+
+Complexity:
+- Time: O(n). Each array element is visited once, and each iteration performs constant work.
+- Auxiliary space: O(1). Swapping is performed in place with one temporary variable.
+
+Submission: Accepted — 75/75 test cases passed; runtime 3 ms (beats 35.25%); memory 47.18 MB (beats 72.81%); submitted Dec 26, 2026.
+
+Comparison:
+- Both approaches have O(n) time complexity and O(1) auxiliary space.
+- Approach 1 performs a pass to compact non-zero values and a fill pass for the remaining zeroes. It uses assignments and is straightforward to reason about.
+- Approach 2 uses one traversal and swaps each non-zero value into its destination. When no zero has been encountered yet, it also performs self-swaps; these are unnecessary operations but do not affect correctness.
+- The measured 2 ms versus 3 ms runtime is a single LeetCode observation, not proof that Approach 1 is universally faster. Small runtime differences can vary due to JVM warm-up, machine load, and judge measurement noise. Both are asymptotically optimal.
+- Approach 1 is a clean default because its compaction-and-fill logic is simple. Approach 2 is a valid one-pass alternative and demonstrates the zero-count destination invariant.
+
