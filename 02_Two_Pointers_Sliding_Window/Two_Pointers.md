@@ -345,4 +345,44 @@ Complexity:
 
 Submission: Accepted — 295/295 test cases passed; runtime 21 ms (beats 41.16%); memory 45.42 MB (beats 31.00%); submitted Dec 26, 2026.
 
+Q6. TWO SUM II — INPUT ARRAY IS SORTED (LeetCode 167)
+
+Problem: Given a 1-indexed array of integers numbers sorted in non-decreasing order and a target, return the two indices whose values sum to target. Exactly one solution exists, and the same element cannot be used twice.
+
+Link: https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/
+
+Pattern: Two Pointers on a Sorted Array
+
+Java implementation:
+
+class Solution {
+    public int[] twoSum(int[] numbers, int target) {
+        int left = 0;
+        int right = numbers.length - 1;
+
+        while (left < right) {
+            int sum = numbers[left] + numbers[right];
+
+            if (sum == target) {
+                return new int[]{left + 1, right + 1};
+            } else if (sum < target) {
+                left++;
+            } else {
+                right--;
+            }
+        }
+        return new int[]{-1, -1};
+    }
+}
+
+How it works:
+1. Initialize pointers at the two ends of the sorted array.
+2. If the current sum is smaller than target, move left rightward to increase the sum.
+3. If the current sum is greater than target, move right leftward to decrease the sum.
+4. When the sum equals target, return both positions converted to 1-based indexing.
+
+Time Complexity: O(n), because each iteration moves one pointer inward.
+Auxiliary Space: O(1), because only two pointers and a sum variable are used.
+
+Submission: Accepted — 26/26 test cases passed; runtime 2 ms (beats 98.91%); memory 48.16 MB (beats 13.77%); submitted Dec 26, 2026.
 
