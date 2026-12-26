@@ -221,3 +221,73 @@ Time Complexity: O(n^2) overall: O(n log n) for sorting and O(n) two-pointer sca
 Space Complexity: O(1) auxiliary space excluding the sorting implementation's internal workspace.
 
 Submission: Accepted — 110/110 test cases passed; runtime 17 ms (beats 86.85%); memory 44.88 MB (beats 77.34%); submitted Dec 25, 2026.
+
+Q5. 4SUM (LeetCode 18)
+
+Problem: Given an integer array nums and an integer target, return all unique quadruplets [nums[i], nums[j], nums[k], nums[l]] such that the sum of the four values equals target. The four indices must be distinct.
+
+Link: https://leetcode.com/problems/4sum/
+
+Pattern: Sorting + Nested Loops + Duplicate Skipping (Brute Force)
+
+### Approach 1: Brute Force — Four Nested Loops
+
+Idea:
+1. Sort the array.
+2. Use four nested loops with i < j < k < l to enumerate each possible quadruplet of distinct indices.
+3. Skip repeated values at each loop level to avoid generating duplicate quadruplets.
+4. Calculate the sum using long to avoid integer overflow.
+5. Add the quadruplet when its sum equals target.
+6. Since the array is sorted, break the innermost loop when the sum exceeds target: increasing l can only make the sum larger.
+
+Java implementation:
+
+class Solution {
+    public List<List<Integer>> fourSum(int[] nums, int target) {
+        List<List<Integer>> result = new ArrayList<>();
+        int n = nums.length;
+        Arrays.sort(nums);
+
+        for (int i = 0; i < n - 3; i++) {
+            if (i > 0 && nums[i] == nums[i - 1]) continue;
+
+            for (int j = i + 1; j < n - 2; j++) {
+                if (j > i + 1 && nums[j] == nums[j - 1]) continue;
+
+                for (int k = j + 1; k < n - 1; k++) {
+                    if (k > j + 1 && nums[k] == nums[k - 1]) continue;
+
+                    for (int l = k + 1; l < n; l++) {
+                        if (l > k + 1 && nums[l] == nums[l - 1]) continue;
+
+                        long sum = (long) nums[i] + nums[j] + nums[k] + nums[l];
+
+                        if (sum == target) {
+                            result.add(Arrays.asList(nums[i], nums[j], nums[k], nums[l]));
+                        } else if (sum > target) {
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        return result;
+    }
+}
+
+How it works:
+- The increasing loop indices guarantee four distinct positions.
+- Sorting makes equal values adjacent, allowing duplicate values to be skipped at each loop level.
+- The cast to long is applied before addition, so the full sum is evaluated using 64-bit arithmetic.
+- The innermost break is safe because, with i, j and k fixed, later l values cannot decrease the sum.
+
+Complexity:
+- Time: O(n^4) in the worst case. Sorting costs O(n log n), but the four nested loops dominate.
+- Auxiliary space: O(1) excluding sorting workspace; output space is proportional to the number of unique quadruplets.
+
+Submission: Accepted — 295/295 test cases passed; runtime 176 ms (beats 5.02%); memory 45.06 MB (beats 85.69%); submitted Dec 26, 2026.
+
+### Approach 2: Two Fixed Elements + Two Pointers
+
+Not yet implemented or submitted.
+
