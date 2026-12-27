@@ -749,3 +749,83 @@ Edge cases: all negative, all non-negative, multiple zeroes, equal absolute valu
 
 Comparison: Both are asymptotically optimal. The inward approach eliminates binary search and separate remainder loops. Both measured 1 ms; the 0.08 MB memory difference is not evidence of a theoretical space advantage. The learner independently proposed the binary-search merge idea; the inward approach was implemented after a hint, and the binary-search implementation was supplied by the tutor and then submitted by the learner.
 
+
+Q13. SORT COLORS (LeetCode 75)
+
+Problem: Sort an array containing only 0, 1 and 2 in place without built-in sorting.
+
+Link: https://leetcode.com/problems/sort-colors/
+
+Pattern: Three Pointers — Dutch National Flag Algorithm
+
+### Initial attempt (Wrong Answer)
+
+class Solution {
+    public void sortColors(int[] nums) {
+        int left = 0;
+        int right = nums.length - 1;
+        while (left < right) {
+            if (nums[left] == 0) {
+                left++;
+            }
+            else if (nums[right] == 2) {
+                right--;
+            }
+            else if(nums[left] > nums[right]) {
+                int temp = nums[left];
+                nums[left] = nums[right];
+                nums[right] = temp;
+            }
+            else {
+                left++;
+                right--;
+            }
+        }
+    }
+}
+
+Counterexample: [1,0,1] remains unchanged because the equal endpoints cause both pointers to advance without processing the middle zero. Relative endpoint order does not establish correct global placement.
+
+### Counting approach (conceptual, not submitted)
+
+Count occurrences of 0, 1 and 2, then overwrite the array in that order. Time O(n), auxiliary space O(1), two passes.
+
+### Dutch National Flag (Accepted)
+
+class Solution {
+    public void sortColors(int[] nums) {
+        int low = 0;
+        int mid = 0;
+        int high = nums.length - 1;
+
+        while (mid <= high) {
+            if (nums[mid] == 0) {
+                int temp = nums[low];
+                nums[low] = nums[mid];
+                nums[mid] = temp;
+                low++;
+                mid++;
+            } else if (nums[mid] == 1) {
+                mid++;
+            } else {
+                int temp = nums[mid];
+                nums[mid] = nums[high];
+                nums[high] = temp;
+                high--;
+            }
+        }
+    }
+}
+
+Invariant: [0,low) contains zeroes; [low,mid) contains ones; [mid,high] is unprocessed; (high,n) contains twos. When swapping a two with high, do not increment mid because the incoming element is unprocessed. Every iteration reduces the unknown region by one.
+
+Dry run: [2,0,2,1,1,0] -> [0,0,2,1,1,2] -> [0,0,1,1,2,2], with pointer-only iterations between swaps.
+
+Edge cases: single element, all identical, missing any category, [1,0,1], reverse order, already sorted.
+
+Time: O(n). Auxiliary space: O(1). In-place, single pass, not stable in general.
+
+Submission: Accepted — 90/90 test cases passed; runtime 0 ms (beats 100.00%); memory 42.80 MB (beats 71.01%); submitted Dec 27, 2026 at 15:54. The reported zero milliseconds reflects timing resolution, not zero work.
+
+Learning note: The initial two-pointer approach was independently proposed but failed. The learner implemented the correct three-pointer solution after a hint about the partition invariant and rechecking the element swapped from high.
+
