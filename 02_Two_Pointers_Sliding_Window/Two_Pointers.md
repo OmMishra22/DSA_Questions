@@ -829,3 +829,66 @@ Submission: Accepted — 90/90 test cases passed; runtime 0 ms (beats 100.00%); 
 
 Learning note: The initial two-pointer approach was independently proposed but failed. The learner implemented the correct three-pointer solution after a hint about the partition invariant and rechecking the element swapped from high.
 
+
+Q14. TRAPPING RAIN WATER (LeetCode 42)
+
+Link: https://leetcode.com/problems/trapping-rain-water/
+
+Problem: Given nonnegative bar heights of unit width, calculate total trapped rainwater.
+
+Pattern: Two pointers, running maximums.
+
+Water at i = min(maximum from 0 through i, maximum from i through n-1) - height[i].
+
+### Brute force (conceptual, not implemented or submitted)
+For each index scan both sides for maximums, then accumulate water. O(n^2) time, O(1) auxiliary space.
+
+### Prefix/suffix maximums (conceptual, not implemented or submitted)
+Precompute inclusive left and right maximum arrays, then accumulate using the same formula. O(n) time, O(n) auxiliary space.
+
+### Optimal two pointers (Accepted)
+
+```java
+class Solution {
+    public int trap(int[] height) {
+        if (height == null || height.length == 0) {
+            return 0;
+        }
+        int left = 0;
+        int right = height.length - 1;
+        int leftMax = 0;
+        int rightMax = 0;
+        int water = 0;
+
+        while (left < right) {
+            if (height[left] < height[right]) {
+                if (height[left] >= leftMax) {
+                    leftMax = height[left];
+                } else {
+                    water += leftMax - height[left];
+                }
+                left++;
+            } else {
+                if (height[right] >= rightMax) {
+                    rightMax = height[right];
+                } else {
+                    water += rightMax - height[right];
+                }
+                right--;
+            }
+        }
+        return water;
+    }
+}
+```
+
+Process the shorter current boundary. For any previously processed left maximum, a right boundary at least that high was witnessed when that maximum was processed. Symmetrically, a processed right maximum has a witnessed left boundary at least that high. Thus when processing the left side, its inclusive running maximum determines water; likewise for the right side. A new maximum traps zero water at its own position. The final meeting position is a global maximum and traps no water. Each iteration moves one pointer, so time O(n), auxiliary space O(1).
+
+Dry run [4,2,0,3,2,5]: process left heights 4,2,0,3,2; leftMax remains 4; contributions 0,2,4,1,2; total 9.
+
+Edge cases: single bar, two bars, monotonic heights, equal heights, zeroes, multiple valleys. Examples [5,0,5] -> 5; [3,0,0,3] -> 6; [1,2,3,4] -> 0.
+
+Submission: Accepted, 326/326; runtime 1 ms (beats 99.81%); memory 47.13 MB (beats 64.32%); Dec 27, 2026 at 16:56.
+
+Learning note: Learner initially suggested immediate neighbors, then recognized maximums on both sides after explanation and submitted the optimal two-pointer implementation. Brute force and prefix/suffix approaches remain conceptual; no acceptance claimed for them.
+
