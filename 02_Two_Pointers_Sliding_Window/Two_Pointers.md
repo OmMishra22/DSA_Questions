@@ -589,3 +589,71 @@ Comparison:
 - The measured 2 ms versus 3 ms runtime is a single LeetCode observation, not proof that Approach 1 is universally faster. Small runtime differences can vary due to JVM warm-up, machine load, and judge measurement noise. Both are asymptotically optimal.
 - Approach 1 is a clean default because its compaction-and-fill logic is simple. Approach 2 is a valid one-pass alternative and demonstrates the zero-count destination invariant.
 
+
+Q11. SORT ARRAY BY PARITY (LeetCode 905)
+
+Problem: Given a non-negative integer array nums, return an arrangement with all even integers before all odd integers. Relative order is not required.
+
+Link: https://leetcode.com/problems/sort-array-by-parity/
+
+Pattern: Two Pointers — Partitioning
+
+### Approach 1: Extra Array + Opposite-End Write Pointers
+
+Java implementation:
+
+class Solution {
+    public int[] sortArrayByParity(int[] nums) {
+        int n = nums.length;
+        int[] result = new int[n];
+        int left = 0, right = n - 1;
+        for (int i = 0; i < n; i++) {
+            if (nums[i] % 2 == 0) {
+                result[left++] = nums[i];
+            } else {
+                result[right--] = nums[i];
+            }
+        }
+        return result;
+    }
+}
+
+Scan the input once, writing even elements from the beginning and odd elements from the end of the result array. The two write regions cannot overlap before all n elements are placed.
+
+Time: O(n). Additional array space: O(n); working variables excluding the returned array: O(1).
+
+Submission: Accepted — 286/286 test cases passed; runtime 1 ms (beats 99.78%); memory 46.00 MB (beats 89.20%); submitted Dec 27, 2026 at 14:59.
+
+### Approach 2: In-Place Two Pointers (Optimal)
+
+Java implementation:
+
+class Solution {
+    public int[] sortArrayByParity(int[] nums) {
+        int n = nums.length;
+        int left = 0, right = n - 1;
+        while (left < right) {
+            if (nums[left] % 2 > nums[right] % 2) {
+                int temp = nums[left];
+                nums[left] = nums[right];
+                nums[right] = temp;
+            }
+            if (nums[left] % 2 == 0) left++;
+            if (nums[right] % 2 == 1) right--;
+        }
+        return nums;
+    }
+}
+
+For non-negative integers, even values have remainder 0 and odd values have remainder 1. The comparison is true only for an odd left value and even right value. Swap those values, then advance each pointer independently if its value is correctly positioned. At least one pointer moves every iteration. The processed prefix is even and the processed suffix is odd.
+
+Time: O(n). Auxiliary space: O(1). In-place: yes.
+
+Submission: Accepted — 286/286 test cases passed; runtime 1 ms (beats 99.78%); memory 46.54 MB (beats 13.38%); submitted Dec 27, 2026 at 15:02.
+
+Dry run: [3,1,2,4,5,6] -> [6,1,2,4,5,3] -> [6,4,2,1,5,3] for the in-place approach; the extra-array approach returns [2,4,6,5,1,3]. Both are valid.
+
+Edge cases: single element, all even, all odd, zero, alternating parity, already partitioned, and reverse partitioned.
+
+Comparison: Both are linear-time solutions. The in-place approach avoids allocating a new array and is preferable when minimizing additional storage. The reported memory difference is not a controlled benchmark and does not contradict the theoretical space complexities. The remainder comparison relies on the non-negative input constraint; for arbitrary signed integers use != 0 to detect odd values.
+
