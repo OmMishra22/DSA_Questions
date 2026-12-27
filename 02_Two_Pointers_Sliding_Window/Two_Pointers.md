@@ -657,3 +657,95 @@ Edge cases: single element, all even, all odd, zero, alternating parity, already
 
 Comparison: Both are linear-time solutions. The in-place approach avoids allocating a new array and is preferable when minimizing additional storage. The reported memory difference is not a controlled benchmark and does not contradict the theoretical space complexities. The remainder comparison relies on the non-negative input constraint; for arbitrary signed integers use != 0 to detect odd values.
 
+
+Q12. SQUARES OF A SORTED ARRAY (LeetCode 977)
+
+Problem: Given an integer array sorted in non-decreasing order, return the squares of its elements in non-decreasing order.
+
+Link: https://leetcode.com/problems/squares-of-a-sorted-array/
+
+Pattern: Binary Search + Merge; Opposite-Direction Two Pointers
+
+### Approach 1: Binary Search + Outward Two Pointers
+
+Java implementation:
+
+class Solution {
+    public int[] sortedSquares(int[] nums) {
+        int n = nums.length;
+        int[] result = new int[n];
+        int low = 0, high = n;
+        while (low < high) {
+            int mid = low + (high - low) / 2;
+            if (nums[mid] < 0) {
+                low = mid + 1;
+            } else {
+                high = mid;
+            }
+        }
+        int left = low - 1;
+        int right = low;
+        int k = 0;
+        while (left >= 0 && right < n) {
+            if (Math.abs(nums[left]) <= Math.abs(nums[right])) {
+                result[k++] = nums[left] * nums[left];
+                left--;
+            } else {
+                result[k++] = nums[right] * nums[right];
+                right++;
+            }
+        }
+        while (left >= 0) {
+            result[k++] = nums[left] * nums[left];
+            left--;
+        }
+        while (right < n) {
+            result[k++] = nums[right] * nums[right];
+            right++;
+        }
+        return result;
+    }
+}
+
+Find the first non-negative index (or n if all negative) using lower-bound binary search. Traverse negative values backwards and non-negative values forwards; both sequences have non-decreasing absolute values. Merge by selecting the smaller absolute value, then consume the remaining sequence.
+
+Time: O(log n + n) = O(n). Auxiliary space: O(1), excluding O(n) output.
+
+Submission: Accepted — 137/137 test cases passed; runtime 1 ms (beats 100.00%); memory 46.61 MB (beats 72.48%); submitted Dec 27, 2026 at 15:24.
+
+### Approach 2: Inward Two Pointers (Preferred)
+
+Java implementation:
+
+class Solution {
+    public int[] sortedSquares(int[] nums) {
+        int n = nums.length;
+        int[] result = new int[n];
+        int left = 0, right = n - 1;
+        for (int i = n - 1; i >= 0; i--) {
+            int square;
+            if (Math.abs(nums[left]) > Math.abs(nums[right])) {
+                square = nums[left];
+                left++;
+            } else {
+                square = nums[right];
+                right--;
+            }
+            result[i] = square * square;
+        }
+        return result;
+    }
+}
+
+The largest absolute value in the remaining sorted interval must be at an endpoint. Select that endpoint, square its value, write from the end of the output, and move the selected pointer inward. Exactly n iterations ensure the final element is processed.
+
+Time: O(n). Auxiliary space: O(1), excluding O(n) output.
+
+Submission: Accepted — 137/137 test cases passed; runtime 1 ms (beats 100.00%); memory 46.53 MB (beats 83.11%); submitted Dec 27, 2026 at 15:16.
+
+Dry run: [-4,-1,0,3,10] -> select 10, -4, 3, -1, 0 in descending absolute-value order -> write backwards -> [0,1,9,16,100].
+
+Edge cases: all negative, all non-negative, multiple zeroes, equal absolute values, single element, one merge side exhausted early. Squaring is safe for the problem's absolute-value limit of 10,000.
+
+Comparison: Both are asymptotically optimal. The inward approach eliminates binary search and separate remainder loops. Both measured 1 ms; the 0.08 MB memory difference is not evidence of a theoretical space advantage. The learner independently proposed the binary-search merge idea; the inward approach was implemented after a hint, and the binary-search implementation was supplied by the tutor and then submitted by the learner.
+
