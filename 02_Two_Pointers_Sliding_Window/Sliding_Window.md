@@ -185,4 +185,28 @@ Edge cases: k=1, k=n, all negative, all zero, identical values. Initialize maxSu
 
 Time O(n), auxiliary space O(1). Submission: Accepted 128/128; runtime 5 ms (beats 34.48%); memory 69.13 MB (beats 44.75%); Dec 28, 2026 at 22:51.
 
-Optional refinement (not submitted): use int for both sums and return (double) maxSum / k. Absolute window sum <= 10^9 under constraints, safe in int. Runtime improvement not guaranteed. Learner implemented accepted sliding-window solution independently after problem introduction.
+### Integer-based sliding window refinement (Accepted)
+
+```java
+class Solution {
+    public double findMaxAverage(int[] nums, int k) {
+        int n = nums.length;
+        int maxSum = 0;
+        for (int i = 0; i < k; i++) {
+            maxSum += nums[i];
+        }
+        int currentSum = maxSum;
+        for (int i = k; i < n; i++) {
+            currentSum += nums[i] - nums[i - k];
+            maxSum = Math.max(maxSum, currentSum);
+        }
+        return (double)maxSum / k;
+    }
+}
+```
+
+Absolute window sum <= 10^9 under constraints, safe in int. Cast before division to avoid integer truncation. Time O(n), auxiliary space O(1).
+
+Submission: Accepted 128/128; runtime 3 ms (beats 89.54%); memory 69.25 MB (beats 25.86%); Dec 28, 2026 at 23:59.
+
+Comparison: Original double implementation 5 ms / 69.13 MB; integer refinement 3 ms / 69.25 MB. Reported runtime decreased 40%, with runtime percentile improving by 55.06 percentage points. Both have identical asymptotic complexity; individual judge measurements are not controlled benchmarks. Learner independently implemented original solution and submitted integer refinement after tutor suggestion.
