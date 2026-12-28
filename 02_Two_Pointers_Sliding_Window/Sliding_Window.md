@@ -145,3 +145,44 @@ Why the subtraction works: AtMost(goal) includes subarrays with sums 0 through g
 Important constraint: This sliding-window atMost method relies on non-negative array elements. It is valid for this binary array, but is not a general replacement for prefix sum + HashMap when negative values are allowed.
 
 Submission: Accepted — 61/61 test cases passed; runtime 1 ms; memory 50.12 MB (Dec 24, 2026). This acceptance result is for Approach 2. Acceptance of Approach 1 has not been separately recorded.
+
+------------------------------------------------------
+Q4. MAXIMUM AVERAGE SUBARRAY I (LeetCode 643)
+
+Link: https://leetcode.com/problems/maximum-average-subarray-i/
+
+Problem: Return the maximum average of a contiguous subarray of exactly k elements.
+
+Pattern: Fixed-size sliding window.
+
+Brute force (conceptual, not submitted): Recompute each window sum independently, O((n-k+1)k) time, O(1) auxiliary space.
+
+Optimal sliding window (Accepted):
+
+```java
+class Solution {
+    public double findMaxAverage(int[] nums, int k) {
+        int n = nums.length;
+        double maxSum = 0;
+        for (int i = 0; i < k; i++) {
+            maxSum += nums[i];
+        }
+        double currentSum = maxSum;
+        for (int i = k; i < n; i++) {
+            currentSum += nums[i] - nums[i - k];
+            maxSum = Math.max(maxSum, currentSum);
+        }
+        return maxSum / k;
+    }
+}
+```
+
+Initialize the first window, then add the incoming element and subtract the outgoing element at i-k. Since k is fixed, maximizing sum also maximizes average. Divide only once at the end.
+
+Dry run: [1,12,-5,-6,50,3], k=4 -> sums 2,51,42 -> max 51 -> average 12.75.
+
+Edge cases: k=1, k=n, all negative, all zero, identical values. Initialize maxSum with the actual first window sum, not zero, before comparisons.
+
+Time O(n), auxiliary space O(1). Submission: Accepted 128/128; runtime 5 ms (beats 34.48%); memory 69.13 MB (beats 44.75%); Dec 28, 2026 at 22:51.
+
+Optional refinement (not submitted): use int for both sums and return (double) maxSum / k. Absolute window sum <= 10^9 under constraints, safe in int. Runtime improvement not guaranteed. Learner implemented accepted sliding-window solution independently after problem introduction.
