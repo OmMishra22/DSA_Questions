@@ -840,7 +840,7 @@ Pattern: Two pointers, running maximums.
 
 Water at i = min(maximum from 0 through i, maximum from i through n-1) - height[i].
 
-### Brute force (conceptual, not implemented or submitted)
+### Brute force (conceptually understood; intentionally skipped, not submitted)
 For each index scan both sides for maximums, then accumulate water. O(n^2) time, O(1) auxiliary space.
 
 ### Prefix/suffix maximums (Accepted)
@@ -930,5 +930,5 @@ Edge cases: single bar, two bars, monotonic heights, equal heights, zeroes, mult
 
 Submission: Accepted, 326/326; runtime 1 ms (beats 99.81%); memory 47.13 MB (beats 64.32%); Dec 27, 2026 at 16:56.
 
-Learning note: Learner initially suggested immediate neighbors, then recognized maximums on both sides after explanation and submitted the optimal two-pointer implementation. Brute force remains conceptual; prefix/suffix maximums subsequently accepted on Dec 28, 2026.
+Learning note: Learner initially suggested immediate neighbors, then recognized maximums on both sides after explanation and submitted the optimal two-pointer implementation. Brute force intentionally skipped at learner's request after self-reported conceptual understanding; no submission or TLE verdict claimed. Prefix/suffix maximums subsequently accepted on Dec 28, 2026. Q14 completed with two accepted approaches.
 
