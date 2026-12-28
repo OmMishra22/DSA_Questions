@@ -843,8 +843,48 @@ Water at i = min(maximum from 0 through i, maximum from i through n-1) - height[
 ### Brute force (conceptual, not implemented or submitted)
 For each index scan both sides for maximums, then accumulate water. O(n^2) time, O(1) auxiliary space.
 
-### Prefix/suffix maximums (conceptual, not implemented or submitted)
-Precompute inclusive left and right maximum arrays, then accumulate using the same formula. O(n) time, O(n) auxiliary space.
+### Prefix/suffix maximums (Accepted)
+Precompute inclusive left and right maximum arrays, then accumulate using the same formula.
+
+```java
+class Solution {
+    public int trap(int[] height) {
+        int n = height.length;
+        int[] leftMax = new int[n];
+        int[] rightMax = new int[n];
+        int water = 0;
+
+        // Step 1: Construct prefix maximum array
+        leftMax[0] = height[0];
+
+        for (int i = 1; i < n; i++) {
+            leftMax[i] = Math.max(leftMax[i - 1], height[i]);
+        }
+
+        // Step 2: Construct suffix maximum array
+        rightMax[n - 1] = height[n - 1];
+
+        for (int i = n - 2; i >= 0; i--) {
+            rightMax[i] = Math.max(rightMax[i + 1], height[i]);
+        }
+
+        // Step 3: Calculate total trapped water
+        for (int i = 0; i < n; i++) {
+            water += Math.min(leftMax[i], rightMax[i]) - height[i];
+        }
+
+        return water;
+    }
+}
+```
+
+Dry run: [4,2,0,3,2,5] gives leftMax=[4,4,4,4,4,5], rightMax=[5,5,5,5,5,5], water contributions [0,2,4,1,2,0], total 9.
+
+Time O(n), auxiliary space O(n). Three loops execute 3n-2 iterations for n>=1; two int arrays require 8n bytes of element storage excluding headers. The nonempty constraint makes initialization safe.
+
+Submission: Accepted, 326/326; runtime 2 ms (beats 10.67%); memory 48.24 MB (beats 13.68%); Dec 28, 2026 at 22:27. Tutor supplied implementation after explaining prefix/suffix maximums; learner submitted it.
+
+Comparison: two pointers reported 1 ms and 47.13 MB, versus 2 ms and 48.24 MB for prefix/suffix. Both O(n) time, but two pointers uses O(1) auxiliary space and n-1 iterations. Individual judge measurements are not controlled benchmarks.
 
 ### Optimal two pointers (Accepted)
 
@@ -890,5 +930,5 @@ Edge cases: single bar, two bars, monotonic heights, equal heights, zeroes, mult
 
 Submission: Accepted, 326/326; runtime 1 ms (beats 99.81%); memory 47.13 MB (beats 64.32%); Dec 27, 2026 at 16:56.
 
-Learning note: Learner initially suggested immediate neighbors, then recognized maximums on both sides after explanation and submitted the optimal two-pointer implementation. Brute force and prefix/suffix approaches remain conceptual; no acceptance claimed for them.
+Learning note: Learner initially suggested immediate neighbors, then recognized maximums on both sides after explanation and submitted the optimal two-pointer implementation. Brute force remains conceptual; prefix/suffix maximums subsequently accepted on Dec 28, 2026.
 
