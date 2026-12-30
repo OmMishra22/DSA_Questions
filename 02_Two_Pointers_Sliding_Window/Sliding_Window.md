@@ -210,3 +210,92 @@ Absolute window sum <= 10^9 under constraints, safe in int. Cast before division
 Submission: Accepted 128/128; runtime 3 ms (beats 89.54%); memory 69.25 MB (beats 25.86%); Dec 28, 2026 at 23:59.
 
 Comparison: Original double implementation 5 ms / 69.13 MB; integer refinement 3 ms / 69.25 MB. Reported runtime decreased 40%, with runtime percentile improving by 55.06 percentage points. Both have identical asymptotic complexity; individual judge measurements are not controlled benchmarks. Learner independently implemented original solution and submitted integer refinement after tutor suggestion.
+
+------------------------------------------------------
+Q5. MAXIMUM NUMBER OF VOWELS IN A SUBSTRING OF GIVEN LENGTH (LeetCode 1456)
+
+Link: https://leetcode.com/problems/maximum-number-of-vowels-in-a-substring-of-given-length/
+
+Problem: Return the maximum number of vowels in any substring of exactly k characters of a lowercase English string.
+
+Pattern: Fixed-size sliding window + conditional counting.
+
+Brute force (conceptual, not submitted): Count vowels independently in every length-k substring. O((n-k+1)k) time, O(1) auxiliary space.
+
+### Original learner implementation (Accepted)
+
+```java
+class Solution {
+    public int maxVowels(String s, int k) {
+        int maxCount = 0;
+        int currentCount = 0;
+        int left = 0;
+        String vowels = "aeiou";
+        for (int right = 0; right < s.length(); right++) {
+            if (vowels.contains(String.valueOf(s.charAt(right)))) {
+                currentCount++;
+            }
+            if (right - left + 1 > k) {
+                if (vowels.contains(String.valueOf(s.charAt(left)))) {
+                    currentCount--;
+                }
+                left++;
+            }
+            maxCount = Math.max(maxCount, currentCount);
+        }
+        return maxCount;
+    }
+}
+```
+
+Submission: Accepted 107/107; 30 ms (beats 7.53%); 46.34 MB (beats 11.58%); Dec 29, 2026 at 22:34.
+
+### Refined implementation (Accepted)
+
+```java
+class Solution {
+    public int maxVowels(String s, int k) {
+        int maxCount = 0;
+        int currentCount = 0;
+        int left = 0;
+
+        for (int right = 0; right < s.length(); right++) {
+            if (isVowel(s.charAt(right))) {
+                currentCount++;
+            }
+
+            if (right - left + 1 > k) {
+                if (isVowel(s.charAt(left))) {
+                    currentCount--;
+                }
+                left++;
+            }
+
+            if (right - left + 1 == k) {
+                maxCount = Math.max(maxCount, currentCount);
+
+                if (maxCount == k) {
+                    return k;
+                }
+            }
+        }
+
+        return maxCount;
+    }
+
+    private boolean isVowel(char c) {
+        return c == 'a' || c == 'e' || c == 'i'
+            || c == 'o' || c == 'u';
+    }
+}
+```
+
+Submission: Accepted 107/107; 16 ms (beats 41.56%); 46.03 MB (beats 33.38%); Dec 30, 2026 at 22:28.
+
+Invariant: After shrinking, currentCount equals the vowel count in s[left..right], whose length is at most k. Once a complete window is reached, each iteration maintains exactly k characters. The original also checks initial partial windows; this is safe because extending a partial window to k cannot reduce its vowel count. The refinement checks complete windows only, avoids explicit char-to-String conversion and exits when k vowels are found.
+
+Dry run: s="abciiidef", k=3. Full windows abc,bci,cii,iii,iid,ide,def have vowel counts 1,1,2,3,2,2,1. Maximum 3; refined implementation returns at iii.
+
+Edge cases: no vowels -> 0; all vowels -> k; k=1; k=n; single character. Both worst-case O(n) time and O(1) auxiliary space. Original always traverses n characters; refined best case O(k). Original may allocate temporary strings across iterations, but peak auxiliary space remains constant.
+
+Observed comparison: 30 -> 16 ms (46.67% reduction, 1.875x speedup); 46.34 -> 46.03 MB. Individual judge results are not controlled benchmarks and the contribution of each refinement was not isolated. Original implemented by learner; refined implementation supplied by tutor and submitted by learner.
