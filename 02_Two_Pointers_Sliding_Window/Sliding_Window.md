@@ -341,7 +341,7 @@ Invariant: sum represents exactly k contiguous elements whenever the threshold i
 
 Dry run: [2,2,2,2,5,5,5,8], k=3, threshold=4; sums 6,6,9,12,15,18; count 3. Edge cases: k=1, k=n, equality, all valid, none valid.
 
-### Optional refinement (tutor supplied, not submitted)
+### Refined implementation (tutor supplied, Accepted)
 
 ```java
 class Solution {
@@ -366,4 +366,8 @@ class Solution {
 }
 ```
 
-Since k>0, compare sum >= k*threshold rather than divide every window. Maximum sum and requiredSum are at most 10^9 under constraints, safe in int. Same O(n) time and O(1) auxiliary space; practical improvement not measured. Original independently implemented by learner.
+Since k>0, compare sum >= k*threshold rather than divide every window. Maximum sum and requiredSum are at most 10^9 under constraints, safe in int. Same O(n) time and O(1) auxiliary space. Original independently implemented by learner.
+
+Submission: Accepted 69/69; runtime 2 ms (beats 99.90%); memory 71.13 MB (beats 74.34%); Dec 31, 2026 at 23:37.
+
+Comparison: original 3 ms / 71.57 MB; refined 2 ms / 71.13 MB. Reported runtime reduction 33.33%, memory reduction 0.44 MB. Individual judge measurements are not controlled benchmarks. Both implementations accepted; fixed-size sliding window exercise completed.
