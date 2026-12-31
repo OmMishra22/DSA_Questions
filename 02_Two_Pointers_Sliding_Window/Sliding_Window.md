@@ -299,3 +299,71 @@ Dry run: s="abciiidef", k=3. Full windows abc,bci,cii,iii,iid,ide,def have vowel
 Edge cases: no vowels -> 0; all vowels -> k; k=1; k=n; single character. Both worst-case O(n) time and O(1) auxiliary space. Original always traverses n characters; refined best case O(k). Original may allocate temporary strings across iterations, but peak auxiliary space remains constant.
 
 Observed comparison: 30 -> 16 ms (46.67% reduction, 1.875x speedup); 46.34 -> 46.03 MB. Individual judge results are not controlled benchmarks and the contribution of each refinement was not isolated. Original implemented by learner; refined implementation supplied by tutor and submitted by learner.
+
+------------------------------------------------------
+Q6. NUMBER OF SUB-ARRAYS OF SIZE K AND AVERAGE GREATER THAN OR EQUAL TO THRESHOLD (LeetCode 1343)
+
+Link: https://leetcode.com/problems/number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold/
+
+Pattern: Fixed-size sliding window + counting valid windows.
+Problem: Count contiguous length-k subarrays with average >= threshold.
+
+Brute force (conceptual, not submitted): recompute each window sum; O((n-k+1)k) time, O(1) auxiliary space.
+
+### Original learner implementation (Accepted)
+
+```java
+class Solution {
+    public int numOfSubarrays(int[] arr, int k, int threshold) {
+        int count = 0;
+        int sum = 0;
+        for (int i = 0; i < k; i++) {
+            sum += arr[i];
+        }
+        if (sum / k >= threshold) {
+            count++;
+        }
+        for (int i = k; i < arr.length; i++) {
+            sum -= arr[i - k];
+            sum += arr[i];
+            if (sum / k >= threshold) {
+                count++;
+            }
+        }
+        return count;
+    }
+}
+```
+
+Accepted 69/69; runtime 3 ms (beats 94.88%); memory 71.57 MB (beats 9.55%); Dec 31, 2026 at 23:34.
+
+Invariant: sum represents exactly k contiguous elements whenever the threshold is checked. Nonnegative sum and integer threshold make integer division comparison correct. Time O(n), auxiliary space O(1).
+
+Dry run: [2,2,2,2,5,5,5,8], k=3, threshold=4; sums 6,6,9,12,15,18; count 3. Edge cases: k=1, k=n, equality, all valid, none valid.
+
+### Optional refinement (tutor supplied, not submitted)
+
+```java
+class Solution {
+    public int numOfSubarrays(int[] arr, int k, int threshold) {
+        int count = 0;
+        int sum = 0;
+        int requiredSum = k * threshold;
+        for (int i = 0; i < k; i++) {
+            sum += arr[i];
+        }
+        if (sum >= requiredSum) {
+            count++;
+        }
+        for (int i = k; i < arr.length; i++) {
+            sum += arr[i] - arr[i - k];
+            if (sum >= requiredSum) {
+                count++;
+            }
+        }
+        return count;
+    }
+}
+```
+
+Since k>0, compare sum >= k*threshold rather than divide every window. Maximum sum and requiredSum are at most 10^9 under constraints, safe in int. Same O(n) time and O(1) auxiliary space; practical improvement not measured. Original independently implemented by learner.
