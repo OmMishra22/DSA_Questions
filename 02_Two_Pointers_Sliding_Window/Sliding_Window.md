@@ -448,4 +448,35 @@ Invariant: s[left..right] has no duplicate characters after updating left. The m
 
 Expected O(n) time with hash operations; O(min(n, alphabet size)) auxiliary space. Edge cases: empty, single character, all identical, all unique, duplicates outside window, spaces and symbols.
 
-Alternatives (conceptual, not submitted): brute force extending each start until duplicate, O(n^2) upper bound; HashSet sliding window removes left characters until incoming character is absent, expected O(n) time; direct last-index array for bounded alphabet, O(n + alphabet size) time and O(alphabet size) space. No acceptance claimed for alternatives. Learner independently implemented HashMap approach after problem introduction.
+Alternatives (conceptual, not submitted): brute force extending each start until duplicate, O(n^2) upper bound; direct last-index array for bounded alphabet, O(n + alphabet size) time and O(alphabet size) space. No acceptance claimed for alternatives. Learner independently implemented HashMap approach after problem introduction.
+
+
+### HashSet sliding window (Accepted)
+
+```java
+class Solution {
+    public int lengthOfLongestSubstring(String s) {
+        int n = s.length();
+        int ans = 0;
+        int left = 0;
+        Set<Character> set = new HashSet<>();
+        for (int right = 0; right < n; right++) {
+            while (set.contains(s.charAt(right))) {
+                set.remove(s.charAt(left));
+                left++;
+            }
+            set.add(s.charAt(right));
+            ans = Math.max(ans, right - left + 1);
+        }
+        return ans;
+    }
+}
+```
+
+Submission: Accepted 1036/1036; runtime 67 ms (beats 45.87%); memory 47.27 MB (beats 73.97%); Jan 2, 2027 at 02:14. Set and HashSet imports needed outside LeetCode's supplied environment.
+
+Invariant: set contains exactly the distinct characters of the current window. Before inserting the incoming character, repeatedly remove outgoing characters until it is absent. Then insert and update maximum length. Each index is added once and removed at most once, giving expected O(n) time and O(min(n, alphabet size)) auxiliary space.
+
+Dry run abcabcbb: windows a, ab, abc, bca, cab, abc, cb, b; maximum 3. For abcdb, incoming b requires removing a and the previous b, demonstrating why while rather than if is necessary. Edge cases: empty string, single character, all identical, all unique, spaces and symbols.
+
+Comparison: HashMap 41 ms / 47.04 MB; HashSet 67 ms / 47.27 MB. HashMap reported runtime 38.81% lower, about 1.63x observed speedup. Both accepted and asymptotically optimal in expected time. Individual judge timings are not controlled benchmarks. HashSet teaches reusable repeated shrinking; HashMap directly jumps using last occurrence. Index-array alternative remains conceptual and unsubmitted.
