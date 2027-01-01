@@ -412,3 +412,40 @@ Invariant: sum represents current contiguous window. Expand right, then repeated
 Dry run: target=7, nums=[2,3,1,2,4,3]. Valid windows improve minimum from 4 ([2,3,1,2]) to 3 ([1,2,4]) to 2 ([4,3]). Edge cases: single element meeting or missing target, whole array required, no valid window, equality, multiple valid windows. Maximum sum <= 10^9 under constraints, safe in int. Negative elements invalidate this window strategy in general.
 
 Learner independently implemented optimal approach after problem introduction. Alternative approaches not submitted; no acceptance claimed. Judge statistics are reported measurements, not controlled benchmarks.
+
+------------------------------------------------------
+Q8. LONGEST SUBSTRING WITHOUT REPEATING CHARACTERS (LeetCode 3)
+
+Link: https://leetcode.com/problems/longest-substring-without-repeating-characters/
+
+Problem: Return the length of the longest contiguous substring containing no repeated characters.
+Pattern: Variable-size sliding window + HashMap of last occurrence indices.
+
+### Learner implementation (Accepted)
+
+```java
+class Solution {
+    public int lengthOfLongestSubstring(String s) {
+        int n = s.length();
+        int ans = 0;
+        int left = 0;
+        Map<Character, Integer> map = new HashMap<>();
+        for (int right = 0; right < n; right++) {
+            char c = s.charAt(right);
+            if (map.containsKey(c)) {
+                left = Math.max(map.get(c) + 1, left);
+            }
+            map.put(c, right);
+            ans = Math.max(ans, right - left + 1);
+        }        return ans;
+    }
+}
+```
+
+Submission: Accepted 1036/1036; runtime 41 ms (beats 77.59%); memory 47.04 MB (beats 91.15%); Jan 2, 2027 at 01:33. Java Map and HashMap imports needed outside LeetCode's supplied environment.
+
+Invariant: s[left..right] has no duplicate characters after updating left. The map stores most recent indices, including characters outside the current window. Math.max prevents left moving backward. Dry run "abba": left values 0,0,2,2; maximum lengths 1,2,2,2. Without Math.max final left would incorrectly move to 1.
+
+Expected O(n) time with hash operations; O(min(n, alphabet size)) auxiliary space. Edge cases: empty, single character, all identical, all unique, duplicates outside window, spaces and symbols.
+
+Alternatives (conceptual, not submitted): brute force extending each start until duplicate, O(n^2) upper bound; HashSet sliding window removes left characters until incoming character is absent, expected O(n) time; direct last-index array for bounded alphabet, O(n + alphabet size) time and O(alphabet size) space. No acceptance claimed for alternatives. Learner independently implemented HashMap approach after problem introduction.
