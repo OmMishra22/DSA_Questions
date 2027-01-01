@@ -371,3 +371,44 @@ Since k>0, compare sum >= k*threshold rather than divide every window. Maximum s
 Submission: Accepted 69/69; runtime 2 ms (beats 99.90%); memory 71.13 MB (beats 74.34%); Dec 31, 2026 at 23:37.
 
 Comparison: original 3 ms / 71.57 MB; refined 2 ms / 71.13 MB. Reported runtime reduction 33.33%, memory reduction 0.44 MB. Individual judge measurements are not controlled benchmarks. Both implementations accepted; fixed-size sliding window exercise completed.
+
+------------------------------------------------------
+Q7. MINIMUM SIZE SUBARRAY SUM (LeetCode 209)
+
+Link: https://leetcode.com/problems/minimum-size-subarray-sum/
+
+Problem: Given positive integers nums and positive target, return the minimum length of a contiguous subarray with sum >= target, or 0 if none exists.
+
+Pattern: Variable-size sliding window, shortest valid subarray.
+
+Brute force (conceptual, not submitted): Enumerate starts and accumulate sums until reaching target; O(n^2) time, O(1) auxiliary space.
+Prefix sum + binary search (conceptual, not implemented): Build increasing prefix sums and binary search for the earliest endpoint reaching prefix[start]+target for each start; O(n log n) time, O(n) auxiliary space. Revisit in binary search module.
+
+### Learner implementation (Accepted)
+
+```java
+class Solution {
+    public int minSubArrayLen(int target, int[] nums) {
+        int left = 0;
+        int sum = 0;
+        int minLength = nums.length + 1;
+        for (int right = 0; right < nums.length; right++) {
+            sum += nums[right];
+            while (sum >= target) {
+                minLength = Math.min(minLength, right - left + 1);
+                sum -= nums[left];
+                left++;
+            }
+        }
+        return minLength == nums.length + 1 ? 0 : minLength;
+    }
+}
+```
+
+Submission: Accepted 23/23; runtime 1 ms (beats 99.87%); memory 68.34 MB (beats 92.44%); Jan 2, 2027 at 00:21.
+
+Invariant: sum represents current contiguous window. Expand right, then repeatedly record valid length before removing left while sum >= target. Positive elements ensure removing left reduces sum, and discarded starts cannot yield shorter future windows than those already recorded. Sentinel n+1 indicates no valid window. Both pointers advance at most n times, so O(n) time and O(1) auxiliary space despite nested loops.
+
+Dry run: target=7, nums=[2,3,1,2,4,3]. Valid windows improve minimum from 4 ([2,3,1,2]) to 3 ([1,2,4]) to 2 ([4,3]). Edge cases: single element meeting or missing target, whole array required, no valid window, equality, multiple valid windows. Maximum sum <= 10^9 under constraints, safe in int. Negative elements invalidate this window strategy in general.
+
+Learner independently implemented optimal approach after problem introduction. Alternative approaches not submitted; no acceptance claimed. Judge statistics are reported measurements, not controlled benchmarks.
