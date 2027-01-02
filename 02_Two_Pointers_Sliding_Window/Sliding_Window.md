@@ -550,3 +550,38 @@ Invariant: map contains positive frequencies of exactly the fruit types in the c
 Dry run [1,2,3,2,2]: left values 0,0,1,1,1; maximum lengths 1,2,2,3,4. Edge cases: single element, identical fruits, alternating two types, all distinct, repeated outgoing type.
 
 Brute force: extend each start until a third type appears, O(n^2) worst-case time, O(1) space with bounded type tracking; intentionally not implemented or submitted. Learner independently derived sliding-window logic and implemented frequency-map solution after guidance on frequency tracking. Further alternatives pending.
+
+
+### Frequency array (Accepted)
+
+```java
+class Solution {
+    public int totalFruit(int[] fruits) {
+        int maxFruits = 0;
+        int left = 0;
+        int[] fruitCount = new int[fruits.length];
+        int distinctTypes = 0;
+        for (int right = 0; right < fruits.length; right++) {
+            if (fruitCount[fruits[right]] == 0) {
+                distinctTypes++;
+            }
+            fruitCount[fruits[right]]++;
+            while (distinctTypes > 2) {
+                fruitCount[fruits[left]]--;
+                if (fruitCount[fruits[left]] == 0) {
+                    distinctTypes--;
+                }
+                left++;
+            }
+            maxFruits = Math.max(maxFruits, right - left + 1);
+        }
+        return maxFruits;
+    }
+}
+```
+
+Submission: Accepted 93/93; 7 ms (beats 97.74%); 61.73 MB (beats 97.94%); Jan 2, 2027 at 18:28.
+
+Uses constraint 0 <= fruits[i] < fruits.length. Frequency transitions 0 to 1 and 1 to 0 update distinctTypes. Shrink until at most two types remain. O(n) time including array initialization, O(n) auxiliary space. Dry run [1,2,3,2,2]: distinct types after shrinking 1,2,2,2,2; left 0,0,1,1,1; answer 4. Same edge cases as map approach.
+
+Compared with HashMap 58 ms / 69.99 MB, reported runtime is 87.93% lower (8.29x speedup), reported memory 8.26 MB lower. Judge measurements are not controlled benchmarks; array uses more asymptotic auxiliary space despite lower observed process memory. Two-type tracking alternative pending.
