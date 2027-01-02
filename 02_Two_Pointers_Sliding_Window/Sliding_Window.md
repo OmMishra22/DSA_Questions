@@ -510,3 +510,43 @@ Submission: Accepted 1036/1036; 6 ms (beats 98.32%); 47.12 MB (beats 84.66%); Ja
 Direct indexing replaces hashing and boxing. Initialize to -1 to distinguish unseen characters from index 0. Same last-occurrence invariant as HashMap. Dry run abba: left 0,0,2,2; answer 2. O(n + alphabet size) time, O(alphabet size) auxiliary space; O(n) and O(1) for fixed ASCII. Array payload 512 bytes excluding object overhead. Assumes ASCII, not arbitrary Unicode.
 
 Final comparison: HashSet 67 ms / 47.27 MB; HashMap 41 ms / 47.04 MB; index array 6 ms / 47.12 MB. All accepted 1036/1036. Array reported runtime 91.04% lower than HashSet and 85.37% lower than HashMap. Judge timings are not controlled benchmarks. All three approaches completed; brute force conceptual only.
+
+
+------------------------------------------------------
+Q9. FRUIT INTO BASKETS (LeetCode 904)
+
+Link: https://leetcode.com/problems/fruit-into-baskets/
+
+Problem: Find the longest contiguous subarray with at most two distinct fruit types.
+Pattern: Variable-size sliding window + frequency counting.
+
+### Learner implementation (Accepted)
+
+```java
+class Solution {
+    public int totalFruit(int[] fruits) {
+        int maxFruits = 0;
+        int left = 0;
+        Map<Integer, Integer> fruitCount = new HashMap<>();
+        for (int right = 0; right < fruits.length; right++) {
+            fruitCount.put(fruits[right], fruitCount.getOrDefault(fruits[right], 0) + 1);
+            while (fruitCount.size() > 2) {
+                fruitCount.put(fruits[left], fruitCount.get(fruits[left]) - 1);
+                if (fruitCount.get(fruits[left]) == 0) {
+                    fruitCount.remove(fruits[left]);
+                }
+                left++;
+            }
+            maxFruits = Math.max(maxFruits, right - left + 1);
+        }        return maxFruits;
+    }
+}
+```
+
+Submission: Accepted 93/93; 58 ms (beats 19.21%); 69.99 MB (beats 50.14%); Jan 2, 2027 at 18:18. Map and HashMap imports needed outside LeetCode environment.
+
+Invariant: map contains positive frequencies of exactly the fruit types in the current window. Shrink while more than two keys exist, deleting keys at zero frequency. Update maximum only after restoring validity. Each pointer advances at most n times. Expected O(n) time, O(1) auxiliary space because at most three keys coexist.
+
+Dry run [1,2,3,2,2]: left values 0,0,1,1,1; maximum lengths 1,2,2,3,4. Edge cases: single element, identical fruits, alternating two types, all distinct, repeated outgoing type.
+
+Brute force: extend each start until a third type appears, O(n^2) worst-case time, O(1) space with bounded type tracking; intentionally not implemented or submitted. Learner independently derived sliding-window logic and implemented frequency-map solution after guidance on frequency tracking. Further alternatives pending.
