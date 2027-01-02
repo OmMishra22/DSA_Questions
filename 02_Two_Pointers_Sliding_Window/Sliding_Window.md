@@ -549,7 +549,7 @@ Invariant: map contains positive frequencies of exactly the fruit types in the c
 
 Dry run [1,2,3,2,2]: left values 0,0,1,1,1; maximum lengths 1,2,2,3,4. Edge cases: single element, identical fruits, alternating two types, all distinct, repeated outgoing type.
 
-Brute force: extend each start until a third type appears, O(n^2) worst-case time, O(1) space with bounded type tracking; intentionally not implemented or submitted. Learner independently derived sliding-window logic and implemented frequency-map solution after guidance on frequency tracking. Further alternatives pending.
+Brute force: extend each start until a third type appears, O(n^2) worst-case time, O(1) space with bounded type tracking; intentionally not implemented or submitted. Learner independently derived sliding-window logic and implemented frequency-map solution after guidance on frequency tracking. Further accepted alternatives recorded below.
 
 
 ### Frequency array (Accepted)
@@ -584,4 +584,43 @@ Submission: Accepted 93/93; 7 ms (beats 97.74%); 61.73 MB (beats 97.94%); Jan 2,
 
 Uses constraint 0 <= fruits[i] < fruits.length. Frequency transitions 0 to 1 and 1 to 0 update distinctTypes. Shrink until at most two types remain. O(n) time including array initialization, O(n) auxiliary space. Dry run [1,2,3,2,2]: distinct types after shrinking 1,2,2,2,2; left 0,0,1,1,1; answer 4. Same edge cases as map approach.
 
-Compared with HashMap 58 ms / 69.99 MB, reported runtime is 87.93% lower (8.29x speedup), reported memory 8.26 MB lower. Judge measurements are not controlled benchmarks; array uses more asymptotic auxiliary space despite lower observed process memory. Two-type tracking alternative pending.
+Compared with HashMap 58 ms / 69.99 MB, reported runtime is 87.93% lower (8.29x speedup), reported memory 8.26 MB lower. Judge measurements are not controlled benchmarks; array uses more asymptotic auxiliary space despite lower observed process memory. Two-type tracking implementation recorded below.
+
+
+### Two fruit-type tracking (Accepted)
+
+```java
+class Solution {
+    public int totalFruit(int[] fruits) {
+        int lastFruit = -1;
+        int secondLastFruit = -1;
+        int lastFruitCount = 0;
+        int currentCount = 0;
+        int maxFruits = 0;
+        for (int fruit : fruits) {
+            if (fruit == lastFruit || fruit == secondLastFruit) {
+                currentCount++;
+            } else {
+                currentCount = lastFruitCount + 1;
+            }
+
+            if (fruit == lastFruit) {
+                lastFruitCount++;
+            } else {
+                lastFruitCount = 1;
+                secondLastFruit = lastFruit;
+                lastFruit = fruit;
+            }
+
+            maxFruits = Math.max(maxFruits, currentCount);
+        }
+        return maxFruits;
+    }
+}
+```
+
+Submission: Accepted 93/93; 6 ms (beats 99.43%); 73.21 MB (beats 5.58%); Jan 2, 2027 at 18:56.
+
+Track the two most recent distinct fruit types, trailing consecutive run length, and longest valid suffix length. A third type resets the suffix length to the previous trailing run plus one. Update suffix length before updating trailing run and types. Sentinel -1 is safe for nonnegative fruit values. O(n) deterministic time, O(1) auxiliary space. Dry run [1,2,1,2,2,2,3,3,2]: current lengths 1,2,3,4,5,6,4,5,6; answer 6. Edge cases: single fruit, all same, alternating types, all distinct, third type after a long trailing run.
+
+Final comparison: HashMap 58 ms / 69.99 MB; frequency array 7 ms / 61.73 MB; two-type tracking 6 ms / 73.21 MB. All accepted 93/93. Reported runtime reduction versus HashMap 89.66%, observed speedup 9.67x. Individual judge measurements are not controlled benchmarks; higher reported memory does not invalidate O(1) auxiliary space. HashMap generalizes to at most K distinct types; specialized tracking is for at most two. All three implementations complete; brute force conceptual only.
