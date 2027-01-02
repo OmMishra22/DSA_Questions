@@ -448,7 +448,7 @@ Invariant: s[left..right] has no duplicate characters after updating left. The m
 
 Expected O(n) time with hash operations; O(min(n, alphabet size)) auxiliary space. Edge cases: empty, single character, all identical, all unique, duplicates outside window, spaces and symbols.
 
-Alternatives (conceptual, not submitted): brute force extending each start until duplicate, O(n^2) upper bound; direct last-index array for bounded alphabet, O(n + alphabet size) time and O(alphabet size) space. No acceptance claimed for alternatives. Learner independently implemented HashMap approach after problem introduction.
+Alternatives (conceptual, not submitted): brute force extending each start until duplicate, O(n^2) upper bound; No acceptance claimed for brute force. Learner independently implemented HashMap approach after problem introduction.
 
 
 ### HashSet sliding window (Accepted)
@@ -479,4 +479,34 @@ Invariant: set contains exactly the distinct characters of the current window. B
 
 Dry run abcabcbb: windows a, ab, abc, bca, cab, abc, cb, b; maximum 3. For abcdb, incoming b requires removing a and the previous b, demonstrating why while rather than if is necessary. Edge cases: empty string, single character, all identical, all unique, spaces and symbols.
 
-Comparison: HashMap 41 ms / 47.04 MB; HashSet 67 ms / 47.27 MB. HashMap reported runtime 38.81% lower, about 1.63x observed speedup. Both accepted and asymptotically optimal in expected time. Individual judge timings are not controlled benchmarks. HashSet teaches reusable repeated shrinking; HashMap directly jumps using last occurrence. Index-array alternative remains conceptual and unsubmitted.
+Comparison: HashMap 41 ms / 47.04 MB; HashSet 67 ms / 47.27 MB. HashMap reported runtime 38.81% lower, about 1.63x observed speedup. Both accepted and asymptotically optimal in expected time. Individual judge timings are not controlled benchmarks. HashSet teaches reusable repeated shrinking; HashMap directly jumps using last occurrence. Index-array implementation and acceptance recorded below.
+
+
+### Index array (Accepted)
+
+```java
+class Solution {
+    public int lengthOfLongestSubstring(String s) {
+        int n = s.length();
+        int ans = 0;
+        int left = 0;
+        int[] index = new int[128]; // Assuming ASCII character set
+        Arrays.fill(index, -1); // Initialize all indices to -1
+        for (int right = 0; right < n; right++) {
+            char c = s.charAt(right);
+            if (index[c] != -1) {
+                left = Math.max(index[c] + 1, left);
+            }
+            index[c] = right;
+            ans = Math.max(ans, right - left + 1);
+        }
+        return ans;
+    }
+}
+```
+
+Submission: Accepted 1036/1036; 6 ms (beats 98.32%); 47.12 MB (beats 84.66%); Jan 2, 2027 at 17:05. Arrays import required outside LeetCode's supplied environment.
+
+Direct indexing replaces hashing and boxing. Initialize to -1 to distinguish unseen characters from index 0. Same last-occurrence invariant as HashMap. Dry run abba: left 0,0,2,2; answer 2. O(n + alphabet size) time, O(alphabet size) auxiliary space; O(n) and O(1) for fixed ASCII. Array payload 512 bytes excluding object overhead. Assumes ASCII, not arbitrary Unicode.
+
+Final comparison: HashSet 67 ms / 47.27 MB; HashMap 41 ms / 47.04 MB; index array 6 ms / 47.12 MB. All accepted 1036/1036. Array reported runtime 91.04% lower than HashSet and 85.37% lower than HashMap. Judge timings are not controlled benchmarks. All three approaches completed; brute force conceptual only.
